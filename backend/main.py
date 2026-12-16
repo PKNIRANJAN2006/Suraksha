@@ -271,6 +271,14 @@ app.add_middleware(BodyLimitMiddleware, max_bytes=settings.max_body_bytes)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
+    # Local development only: accept the site on any port of localhost or a home-network (private) address, so a busy
+    # port 3000 (Vite then uses 3001) does not silently break sign-up. Never enabled in production.
+    allow_origin_regex=None if settings.is_production
+    else (
+        r"^http://(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]"
+        r"|192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}"
+        r"|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})(:\d{1,5})?$"
+    ),
     # Auth uses an Authorization header, not cookies, so credentials are not needed.
     allow_credentials=False,
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
