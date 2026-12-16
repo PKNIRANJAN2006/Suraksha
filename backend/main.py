@@ -286,8 +286,22 @@ app.add_middleware(
     max_age=600,
 )
 app.add_middleware(SecurityHeadersMiddleware)
+class _HostCheck(TrustedHostMiddleware):
+    """Host-header check that lets the platform's health probe through.
+
+    Hosting platforms call /health using an internal address as the Host header, which
+    would be rejected. That one path only returns {"status": "ok"}, so it is safe to exempt.
+    """
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http" and scope.get("path") == "/health":
+            await self.app(scope, receive, send)
+            return
+        await super().__call__(scope, receive, send)
+
+
 if settings.allowed_hosts:
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.allowed_hosts)
+    app.add_middleware(_HostCheck, allowed_hosts=settings.allowed_hosts)
 
 
 @app.exception_handler(RequestValidationError)
