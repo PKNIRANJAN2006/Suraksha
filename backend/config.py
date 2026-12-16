@@ -82,6 +82,7 @@ class Settings:
     # maps (OpenRouteService)
     ors_api_key: str
     ors_base_url: str
+    ors_geocode_url: str
     ors_country: str
     # live map-data safety signals (OpenStreetMap via Overpass)
     safety_data_enabled: bool
@@ -201,7 +202,8 @@ def load_settings() -> Settings:
         max_failed_logins=_env_int("MAX_FAILED_LOGINS", 5, 3, 20),
         lockout_minutes=_env_int("LOCKOUT_MINUTES", 15, 1, 1440),
         ors_api_key=os.getenv("ORS_API_KEY", "").strip(),
-        ors_base_url=os.getenv("ORS_BASE_URL", "https://api.openrouteservice.org").strip().rstrip("/"),
+        ors_base_url=os.getenv("ORS_BASE_URL", "https://api.heigit.org/openrouteservice").strip().rstrip("/"),
+        ors_geocode_url=os.getenv("ORS_GEOCODE_URL", "https://api.heigit.org/pelias/v1").strip().rstrip("/"),
         ors_country=os.getenv("ORS_COUNTRY", "IN").strip(),
         safety_data_enabled=os.getenv("SAFETY_DATA_ENABLED", "true").strip().lower() not in ("0", "false", "no"),
         overpass_url=os.getenv("OVERPASS_URL", "https://overpass-api.de/api/interpreter").strip(),

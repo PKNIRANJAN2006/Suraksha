@@ -134,7 +134,7 @@ class MapsClient:
         if near:
             params["focus.point.lat"], params["focus.point.lon"] = near
         try:
-            data = self._request("GET", "/geocode/search", params=params)
+            data = self._request("GET", f"{settings.ors_geocode_url}/search", params=params)
         except _BadRequest:
             raise MapsError("That place could not be searched.", 422)
 
