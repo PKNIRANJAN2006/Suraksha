@@ -103,7 +103,7 @@ export default function RouteCard({
                       seg.risk === 'Low' ? 'text-emerald-700' : seg.risk === 'Moderate' ? 'text-amber-700' : 'text-red-700'
                     }`}
                   >
-                    {seg.score}/100 · {seg.risk}
+                    {seg.score != null ? `${seg.score}/100 · ` : ''}{seg.risk}
                   </span>
                 </div>
                 <p className="text-slate-500">Lighting: {seg.lighting}</p>

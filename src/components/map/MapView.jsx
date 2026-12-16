@@ -181,6 +181,7 @@ export default function MapView({
         <CustomZoomControls onRecenter={() => setRecenterTick((n) => n + 1)} />
 
         {routes.map((route) => {
+          if (!Array.isArray(route.waypoints) || route.waypoints.length < 2) return null;
           const isSelected = route.id === selectedRouteId;
           const color = ROUTE_COLORS[route.type] || '#0b172a';
           return (
@@ -196,7 +197,10 @@ export default function MapView({
                 />
               ) : null}
               {isSelected && route.segments?.length
-                ? route.segments.map((seg, i) => (
+                ? route.segments
+                    // Sample/demo segments have no map path, so only draw the ones that do.
+                    .filter((seg) => Array.isArray(seg.path) && seg.path.length >= 2)
+                    .map((seg, i) => (
                     <Polyline
                       key={`seg-${i}`}
                       positions={seg.path}
