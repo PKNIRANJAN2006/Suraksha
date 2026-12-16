@@ -35,6 +35,10 @@ _MAIN_ROADS = {1, 2, 3}      # state road, road, street
 _ISOLATED = {4, 5}           # path, track
 
 
+# The GeoJSON directions endpoint refuses a plain 'application/json' Accept header (HTTP 406).
+_GEOJSON_ACCEPT = {"Accept": "application/geo+json, application/json;charset=UTF-8"}
+
+
 class MapsError(Exception):
     """An error with a message that is safe to show to the user."""
 
@@ -176,11 +180,11 @@ class MapsClient:
         }
         alternatives = {"alternative_routes": {"target_count": 3, "weight_factor": 1.6, "share_factor": 0.6}}
         try:
-            data = self._request("POST", f"/v2/directions/{profile}/geojson", json={**body, **alternatives})
+            data = self._request("POST", f"/v2/directions/{profile}/geojson", json={**body, **alternatives}, headers=_GEOJSON_ACCEPT)
         except _BadRequest:
             # Alternatives are not allowed for every distance or profile; retry with one route.
             try:
-                data = self._request("POST", f"/v2/directions/{profile}/geojson", json=body)
+                data = self._request("POST", f"/v2/directions/{profile}/geojson", json=body, headers=_GEOJSON_ACCEPT)
             except _BadRequest:
                 raise MapsError("A route could not be calculated for those places.", 422)
 
