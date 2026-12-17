@@ -93,6 +93,8 @@ export function AppProvider({ children }) {
   });
 
   const [searchResult, setSearchResult] = useState(() => {
+    // Real accounts start with no routes: never show sample routes as if they were real.
+    if (!IS_DEMO_MODE) return null;
     const saved = readStorage(STORAGE_KEYS.LAST_SEARCH, null);
     if (saved && saved.routes?.length) return saved;
     return buildSampleRouteSearch({
@@ -271,9 +273,9 @@ export function AppProvider({ children }) {
         const res = await apiStartJourney({
           routeId: targetRoute.id,
           routeName: targetRoute.name,
-          source: searchResult.source.label,
-          destination: searchResult.destination.label,
-          mode: targetRoute.mode || searchResult.mode || searchResult.transport || searchParams.mode,
+          source: searchResult?.source?.label,
+          destination: searchResult?.destination?.label,
+          mode: targetRoute.mode || searchResult?.mode || searchResult?.transport || searchParams.mode,
           distanceKm: targetRoute.distanceKm,
           durationMin: targetRoute.durationMin,
           additionalMinutes: targetRoute.additionalMinutes,
@@ -283,7 +285,7 @@ export function AppProvider({ children }) {
               : Math.round(targetRoute.estimatedSafetyScore),
           riskLevel: targetRoute.riskLevel,
           // Demo routes are fake coordinates, so they must never be used to judge a real GPS position.
-          waypoints: IS_DEMO_MODE || searchResult.isDemo ? undefined : targetRoute.waypoints,
+          waypoints: IS_DEMO_MODE || searchResult?.isDemo ? undefined : targetRoute.waypoints,
         });
         setActiveJourney(res.journey);
         if (res.isDemo || IS_DEMO_MODE) {

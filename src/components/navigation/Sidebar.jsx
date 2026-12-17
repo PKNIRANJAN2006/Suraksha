@@ -55,7 +55,7 @@ export default function Sidebar() {
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2">
               <p className="text-xs font-semibold text-slate-500">Active Corridor</p>
               <p className="text-xs font-bold text-slate-900 leading-snug">
-                {searchResult.source.label} → {searchResult.destination.label}
+                {searchResult?.source?.label} → {searchResult?.destination?.label}
               </p>
               <div className="flex items-center justify-between text-xs text-slate-600 pt-1">
                 <span>Est. Score</span>

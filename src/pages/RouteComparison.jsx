@@ -5,6 +5,7 @@ import MainLayout from '../layouts/MainLayout.jsx';
 import RouteCard from '../components/journey/RouteCard.jsx';
 import MapView from '../components/map/MapView.jsx';
 import SafetyDisclaimer from '../components/common/SafetyDisclaimer.jsx';
+import DemoRouteBanner from '../components/common/DemoRouteBanner.jsx';
 import { useApp } from '../context/AppContext.jsx';
 
 export default function RouteComparison() {
@@ -40,6 +41,7 @@ export default function RouteComparison() {
   return (
     <MainLayout>
       <div className="space-y-6">
+        <DemoRouteBanner searchResult={searchResult} />
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <button

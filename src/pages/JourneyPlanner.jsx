@@ -7,6 +7,7 @@ import MapView from '../components/map/MapView.jsx';
 import LoadingSpinner from '../components/common/LoadingSpinner.jsx';
 import SafetyDisclaimer from '../components/common/SafetyDisclaimer.jsx';
 import RiskBadge from '../components/safety/RiskBadge.jsx';
+import DemoRouteBanner from '../components/common/DemoRouteBanner.jsx';
 import { useApp } from '../context/AppContext.jsx';
 import { formatDistance, formatDuration } from '../utils/formatters.js';
 
@@ -27,15 +28,26 @@ export default function JourneyPlanner() {
 
   useEffect(() => {
     if (modeFromQuery && modeFromQuery !== searchParams.mode) {
-      performRouteSearch({ ...searchParams, mode: modeFromQuery });
+      performRouteSearch({ ...searchParams, mode: modeFromQuery }).catch(() => {});
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [modeFromQuery]);
 
   const handleSearch = async (params) => {
-    const res = await performRouteSearch(params);
+    let res;
+    try {
+      res = await performRouteSearch(params);
+    } catch (error) {
+      showToast({
+        title: 'Could not find routes',
+        message: error?.message || 'The route search failed. Please try again.',
+        variant: 'error',
+        duration: 8000,
+      });
+      return;
+    }
     showToast({
-      title: 'Routes evaluated (Demo)',
+      title: res.isDemo ? 'Sample routes shown' : 'Routes evaluated',
       message: `Found ${res.routes.length} alternatives from ${res.source.label} to ${res.destination.label}.`,
       variant: 'success',
     });
@@ -56,13 +68,14 @@ export default function JourneyPlanner() {
   return (
     <MainLayout>
       <div className="space-y-6">
+        <DemoRouteBanner searchResult={searchResult} />
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
               Journey Planner
             </h1>
             <p className="mt-1 text-sm text-slate-600">
-              Compare safety-prioritized corridors and nearby support facilities across Bengaluru (Demo Data).
+              Compare safety-prioritized routes and nearby support facilities between any two places.
             </p>
           </div>
           <button
@@ -165,7 +178,7 @@ export default function JourneyPlanner() {
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                   <Building2 className="h-4 w-4 text-slate-600" aria-hidden="true" />
-                  Nearby Safety & Transit Facilities Along Corridor (Sample Data)
+                  Nearby Safety & Transit Facilities Along The Route (from OpenStreetMap)
                 </h2>
                 <span className="text-xs text-slate-500 font-mono-tabular">
                   {facilities.length} mapped
